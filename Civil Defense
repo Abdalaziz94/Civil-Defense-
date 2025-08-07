@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز الأماكن والمواعيد</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+        .section-title {
+            background-color: #e2e8f0;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .date-picker {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .date-picker label {
+            font-weight: bold;
+        }
+        .date-picker input {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .place-card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+        .place-card h3 {
+            margin-top: 0;
+            cursor: pointer;
+            color: #4a90e2;
+        }
+        .place-card h3:hover {
+            text-decoration: underline;
+        }
+        .place-details {
+            display: none;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+        }
+        .slot-info {
+            background-color: #d1e7dd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #badbcc;
+        }
+        .slot-info.full {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>نظام حجز بسيط للمواقع</h1>
+    <p style="text-align: center;">اختر التاريخ والمكان المناسب لك. كل مكان متاح لشخصين فقط، وبعدها يصبح غير متاح.</p>
+
+    <div class="date-picker">
+        <label for="visit-date">اختر تاريخ الزيارة:</label>
+        <input type="date" id="visit-date" name="visit-date">
+    </div>
+
+    <div id="places-container">
+        </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const placesData = [
+            {
+                category: 'المواقع الإدارية',
+                time: 'صلاة الظهر فقط',
+                days: ['Monday', 'Tuesday', 'Wednesday'],
+                list: [
+                    'مديرية المنطقة (حي النصر، خلف سوق القارات)',
+                    'الادارة العامة للدفاع المدني (حي المبعوث)',
+                    'مركز التدريب (بالجرف، خلف مجمع الملك فهد)',
+                    'إدارة الشؤون الفنية (مخطط طيبة)',
+                    'الورشة الفرعية (حي السكب)',
+                    'الورشة الرئيسيه (طريق الملك سلمان)'
+                ]
+            },
+            {
+                category: 'المواقع الميدانية والإدارية',
+                time: 'صلاة الظهر مفضل، والمغرب متاح بنسبة أقل',
+                days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+                list: [
+                    'قوة الإسناد (بجوار إشارة سوق العالية)',
+                    'مركز مخطط الملك فهد',
+                    'مركز طيبة (بالجرف)',
+                    'مركز الفتح (بالسبع المساجد)',
+                    'مركز العزيزية (خلف بلدية البيداء)',
+                    'مركز الخالدية (بالخالدية)',
+                    'مركز الأمير نايف (بالهجرة بالشيبية)',
+                    'مركز البيداء (طريق الإمام مسلم)',
+                    'مركز الصناعية (طريق ينبع القديم)',
+                    'قوة الطوارئ (حي السكب)',
+                    'مركز العقيق والإسعاف (بسوق الخضار)',
+                    'مركز الميقات (بمسجد الميقات)'
+                ]
+            },
+            {
+                category: 'المواقع الميدانية',
+                time: 'صلاة المغرب أو الظهر',
+                days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+                list: [
+                    'مركز العوالي',
+                    'مركز العريض',
+                    'مركز الشهداء',
+                    'مركز العنبرية',
+                    'مركز الحرم',
+                    'مركز باب المجيدي',
+                    'مركز العزيزية',
+                    'مركز الخالدية',
+                    'مركز المطار',
+                    'مركز الأمير نايف',
+                    'مركز شوران',
+                    'مركز البيداء',
+                    'مركز الصناعية',
+                    'مركز الفيصلية',
+                    'مركز الميقات',
+                    'مركز مواقف الحرم',
+                    'مركز شارع الملك عبدالعزيز',
+                    'مركز شوران',
+                    'مركز الخليل',
+                    'مركز العاقول',
+                    'مركز المليليح',
+                    'مركز الصويدره',
+                    'مركز اليتمه',
+                    'مركز قباء'
+                ]
+            }
+        ];
+
+        const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const placesContainer = document.getElementById('places-container');
+        const dateInput = document.getElementById('visit-date');
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || {};
+
+        function renderPlaces() {
+            placesContainer.innerHTML = ''; // مسح المحتوى القديم
+            const selectedDate = dateInput.value;
+            const selectedDay = selectedDate ? daysOfWeek[new Date(selectedDate).getDay()] : null;
+
+            placesData.forEach(section => {
+                const sectionTitle = document.createElement('h2');
+                sectionTitle.className = 'section-title';
+                sectionTitle.textContent = section.category;
+                placesContainer.appendChild(sectionTitle);
+
+                section.list.forEach(placeName => {
+                    const placeCard = document.createElement('div');
+                    placeCard.className = 'place-card';
+
+                    const placeTitle = document.createElement('h3');
+                    placeTitle.textContent = placeName;
+                    placeCard.appendChild(placeTitle);
+
+                    const placeDetails = document.createElement('div');
+                    placeDetails.className = 'place-details';
+
+                    const timeInfo = document.createElement('p');
+                    timeInfo.innerHTML = `<strong>وقت الصلاة:</strong> ${section.time}`;
+                    placeDetails.appendChild(timeInfo);
+
+                    const daysInfo = document.createElement('p');
+                    daysInfo.innerHTML = `<strong>الأيام المتاحة:</strong> ${section.days.map(d => {
+                        const dayName = {
+                            'Sunday': 'الأحد', 'Monday': 'الاثنين', 'Tuesday': 'الثلاثاء', 'Wednesday': 'الأربعاء',
+                            'Thursday': 'الخميس', 'Friday': 'الجمعة', 'Saturday': 'السبت'
+                        }[d];
+                        return dayName;
+                    }).join(', ')}`;
+                    placeDetails.appendChild(daysInfo);
+
+                    // Logic for booking slots
+                    const bookingKey = `${selectedDate}-${placeName}`;
+                    const currentBookings = bookings[bookingKey] || [];
+
+                    const slotInfo = document.createElement('div');
+                    slotInfo.className = 'slot-info';
+
+                    if (selectedDate && section.days.includes(selectedDay)) {
+                        if (currentBookings.length >= 2) {
+                            slotInfo.classList.add('full');
+                            slotInfo.innerHTML = `<p><strong>الحجز:</strong> غير متاح.</p>`;
+                        } else {
+                            const availableSpots = 2 - currentBookings.length;
+                            const bookedNames = currentBookings.length > 0 ? `محجوز بواسطة: ${currentBookings.join(', ')}` : '';
+                            slotInfo.innerHTML = `<p><strong>الحجز:</strong> متاح (${availableSpots} أماكن).</p>
+                                <p>${bookedNames}</p>`;
+                            
+                            slotInfo.addEventListener('click', () => {
+                                const userName = prompt('الرجاء إدخال اسمك للحجز:');
+                                if (userName) {
+                                    currentBookings.push(userName);
+                                    bookings[bookingKey] = currentBookings;
+                                    localStorage.setItem('bookings', JSON.stringify(bookings));
+                                    alert(`تم حجز ${placeName} في ${selectedDate} بنجاح باسم ${userName}.`);
+                                    renderPlaces(); // إعادة عرض الأماكن لتحديث الحالة
+                                }
+                            });
+                        }
+                    } else if (!selectedDate) {
+                        slotInfo.innerHTML = `<p><strong>يرجى اختيار تاريخ أولًا.</strong></p>`;
+                    } else {
+                        slotInfo.innerHTML = `<p><strong>هذا الموقع غير متاح في هذا اليوم.</strong></p>`;
+                    }
+
+                    placeDetails.appendChild(slotInfo);
+                    placeCard.appendChild(placeDetails);
+                    placesContainer.appendChild(placeCard);
+
+                    placeTitle.addEventListener('click', () => {
+                        placeDetails.style.display = placeDetails.style.display === 'block' ? 'none' : 'block';
+                    });
+                });
+            });
+        }
+
+        dateInput.addEventListener('change', renderPlaces);
+        renderPlaces(); // العرض الأولي للصفحة
+    });
+</script>
+
+</body>
+</html>
